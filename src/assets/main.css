@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --uepa-blue: #2D3688;
+    --uepa-blue-soft: #EEF0FA;
+    --uepa-red: #E30613;
+    --uepa-red-soft: #FEECEE;
+    --surface: #FFFFFF;
+    --canvas: #F4F6FA;
+    --ink: #1E2235;
+    --muted: #64748B;
+    --line: #E8ECF4;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    background-color: #F4F6FA;
+    color: #1E2235;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  html,
+  body {
+    background-color: #FFFFFF !important;
+    color: #1E2235 !important;
+  }
+}
