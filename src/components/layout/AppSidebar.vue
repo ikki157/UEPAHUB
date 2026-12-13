@@ -1,16 +1,19 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   Building2,
   CalendarDays,
   CheckSquare,
   FileText,
   LayoutDashboard,
+  LogOut,
   Settings,
   Users,
   Vote,
   X,
 } from 'lucide-vue-next'
+import { useUepahubStore } from '@/stores/uepahub'
 
 defineProps({
   open: {
@@ -21,8 +24,11 @@ defineProps({
 
 const emit = defineEmits(['close'])
 
+const router = useRouter()
+const store = useUepahubStore()
+
 const navItems = [
-  { to: '/', label: 'Painel Geral', icon: LayoutDashboard, exact: true },
+  { to: '/dashboard', label: 'Painel Geral', icon: LayoutDashboard, exact: true },
   { to: '/representacoes', label: 'Representações', icon: Building2 },
   { to: '/eleicoes', label: 'Eleições', icon: Vote },
   { to: '/votacao', label: 'Votação', icon: CheckSquare },
@@ -31,6 +37,20 @@ const navItems = [
   { to: '/usuarios', label: 'Usuários', icon: Users },
   { to: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
+
+const userInitials = computed(() => {
+  const parts = (store.usuarioAtual?.nome || 'MS').trim().split(/\s+/)
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('')
+})
+
+function sair() {
+  store.logout()
+  emit('close')
+  router.push('/login')
+}
 </script>
 
 <template>
@@ -106,7 +126,7 @@ const navItems = [
           <div
             class="flex h-10 w-10 items-center justify-center rounded-full bg-uepa-blue-soft text-sm font-bold text-uepa-blue"
           >
-            MS
+            {{ userInitials }}
           </div>
           <span
             aria-label="3 notificações não lidas"
@@ -116,9 +136,18 @@ const navItems = [
           </span>
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-semibold text-ink">Maria Silva</p>
-          <p class="truncate text-xs text-muted">Secretaria Geral</p>
+          <p class="truncate text-sm font-semibold text-ink">{{ store.usuarioAtual.nome }}</p>
+          <p class="truncate text-xs text-muted">{{ store.usuarioAtual.papel }}</p>
         </div>
+        <button
+          type="button"
+          @click="sair"
+          aria-label="Sair da conta"
+          title="Sair"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-muted transition-colors hover:bg-uepa-red-soft hover:text-uepa-red"
+        >
+          <LogOut class="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </div>
   </aside>

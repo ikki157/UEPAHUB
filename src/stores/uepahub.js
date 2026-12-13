@@ -3,6 +3,12 @@ import { defineStore } from 'pinia'
 
 export const useUepahubStore = defineStore('uepahub', () => {
   const instituicaoTipo = ref('universidade')
+  const autenticado = ref(false)
+  const usuarioAtual = ref({
+    nome: 'Maria Silva',
+    email: 'maria.silva@uepa.br',
+    papel: 'Secretaria Geral',
+  })
 
   const representacoes = ref([
     {
@@ -541,8 +547,39 @@ export const useUepahubStore = defineStore('uepahub', () => {
     user.papeis.splice(index, 1)
   }
 
+  function login({ email, nome, papel } = {}) {
+    autenticado.value = true
+    usuarioAtual.value = {
+      nome: nome || (email ? email.split('@')[0] : 'Maria Silva'),
+      email: email || 'maria.silva@uepa.br',
+      papel: papel || 'Administrador Institucional',
+    }
+  }
+
+  function logout() {
+    autenticado.value = false
+  }
+
+  function solicitarCadastro({ nome, email, tipoInstituicao }) {
+    if (tipoInstituicao === 'universidade' || tipoInstituicao === 'colegio') {
+      instituicaoTipo.value = tipoInstituicao
+    }
+    usuarios.value.unshift({
+      id: `usr-${Date.now()}`,
+      nome: nome.trim(),
+      email: email.trim(),
+      matricula: String(Math.floor(202600000 + Math.random() * 99999)),
+      campus: tipoInstituicao === 'colegio' ? 'Colégio Aplicação' : 'Campus I · CCSE',
+      solicitadoEm: 'Agora',
+      status: 'pendente',
+      papeis: [],
+    })
+  }
+
   return {
     instituicaoTipo,
+    autenticado,
+    usuarioAtual,
     representacoes,
     eleicoes,
     pendencias,
@@ -565,5 +602,8 @@ export const useUepahubStore = defineStore('uepahub', () => {
     recusarUsuario,
     atribuirPapelUsuario,
     removerPapelUsuario,
+    login,
+    logout,
+    solicitarCadastro,
   }
 })
